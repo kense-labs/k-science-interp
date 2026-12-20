@@ -1,4 +1,4 @@
-namespace core;
+namespace science_interp_core;
 
 import std;
 
