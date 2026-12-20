@@ -1,6 +1,6 @@
 package {
     name = "science_interp"
-    version = "0.1.1"
+    version = "0.1.2"
     license = "MIT"
     edition = "2026"
     description = "K1621 K 一维插值 (科学计算与智能 / 科学计算)"
