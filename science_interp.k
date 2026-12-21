@@ -11,27 +11,32 @@ struct InterpResult {
     segment: i64  = 0,
 }
 
-fn interp_diagnostic(rc: i64) -> const u8[:] {
+inline fn interp_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "need at least two matching knots"; }
     if rc == 2 { return "knots are not strictly increasing"; }
     return "query point out of interpolation domain";
 }
 
-fn interpolate(xs: const f64[:], ys: const f64[:], x: f64) -> InterpResult {
+inline fn interpolate(xs: const f64[:], ys: const f64[:], x: f64) -> InterpResult {
     let n = xs.len;
     if n < 2 || ys.len != n {
         return InterpResult { ok: false, rc: 1, .. };
     }
-    if !science_interp_core::is_strictly_increasing(xs, n) {
+    let seg = science_interp_core::validate_and_locate(xs, n, x);
+    if seg < 0 {
         return InterpResult { ok: false, rc: 2, .. };
     }
     if x < xs[0] || x > xs[n - 1] {
         return InterpResult { ok: false, rc: 3, .. };
     }
-    let seg = science_interp_core::locate_segment(xs, n, x);
-    let dx = xs[seg + 1] - xs[seg];
-    let slope = (ys[seg + 1] - ys[seg]) / dx;
-    let val = ys[seg] + slope * (x - xs[seg]);
+    let s1 = seg + 1;
+    let x0 = xs[seg];
+    let x1 = xs[s1];
+    let y0 = ys[seg];
+    let y1 = ys[s1];
+    let dx = x1 - x0;
+    let slope = (y1 - y0) / dx;
+    let val = y0 + slope * (x - x0);
     return InterpResult { ok: true, rc: 0, value: val, slope: slope, segment: seg };
 }

@@ -2,19 +2,14 @@ namespace science_interp_core;
 
 import std;
 
-fn is_strictly_increasing(xs: const f64[:], n: i64) -> bool {
+inline fn validate_and_locate(xs: const f64[:], n: i64, x: f64) -> i64 {
+    var seg: i64 = 0;
+    var prev = xs[0];
     for i in 1..n {
-        if xs[i] <= xs[i - 1] { return false; }
+        let cur = xs[i];
+        if cur <= prev { return -1; }
+        if cur <= x { seg = i; }
+        prev = cur;
     }
-    return true;
-}
-
-fn locate_segment(xs: const f64[:], n: i64, x: f64) -> i64 {
-    var lo: i64 = 0;
-    var hi: i64 = n - 2;
-    while lo < hi {
-        let mid = (lo + hi + 1) / 2;
-        if xs[mid] <= x { lo = mid; } else { hi = mid - 1; }
-    }
-    return lo;
+    return if seg > n - 2 { n - 2 } else { seg };
 }
